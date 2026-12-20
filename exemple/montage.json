@@ -1,0 +1,22 @@
+{
+  "titre": "PARTIE 1",
+  "hook": "LE JOUR DE SON MARIAGE…\\NIL A TOUT DÉCOUVERT",
+  "hook_duree": 3.0,
+  "fin": "PARTIE 2 ???",
+  "fin_duree": 2.0,
+  "langue": "fr",
+  "police": "Anton",
+  "musique": null,
+  "sortie": "mariage_p1.mp4",
+  "cartes": [
+    {"clip": 1, "at": 0.1, "texte": "REGARDE SA RÉACTION"},
+    {"clip": 3, "at": 0.2, "texte": "ATTENDS LA FIN…"}
+  ],
+  "clips": [
+    {"file": "clips/s01.mp4", "who": "Yanis", "start": 1.2},
+    {"file": "clips/s02.mp4", "who": "Léa", "who_at": [[2.2, "Max"]]},
+    {"file": "clips/s03.mp4", "who": "Max"},
+    {"file": "clips/s04.mp4", "who": "Yanis", "fix": {"argentin": "argent"}, "flou": [[150, 1165, 420, 70]]},
+    {"file": "clips/s05.mp4", "who": "Léa", "start": 1.4}
+  ]
+}
