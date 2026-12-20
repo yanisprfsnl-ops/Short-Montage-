@@ -49,6 +49,7 @@ La vidéo sort dans `mon_episode/` sous le nom donné par `"sortie"`.
 | `langue` | Langue des dialogues pour la transcription (`fr`, `en`…) |
 | `police` | Police des textes |
 | `musique`, `musique_volume` | Fichier audio de fond, ou `null` pour aucun |
+| `fondu` | Fondu enchaîné entre les clips, en secondes (ex. `0.4`) ; `0` = coupe sèche |
 | `barre` | `false` pour enlever la barre de progression |
 | `clips[].file` | Chemin du clip |
 | `clips[].who` | Nom affiché du personnage |

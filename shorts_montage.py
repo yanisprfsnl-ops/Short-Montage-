@@ -77,6 +77,7 @@ def main():
     model = WhisperModel(args.whisper_model, compute_type="int8")
 
     t, segs, events, starts = 0.0, [], [], []
+    xf = float(P.get("fondu", 0.0))  # crossfade between clips, seconds (0 = hard cut)
     hold_end = P.get("fin_duree", 2.0)
     clips = P["clips"]
     for i, c in enumerate(clips):
@@ -115,7 +116,7 @@ def main():
             s1 = who[j + 1][0] if j + 1 < len(who) else a + d
             if s0 - a < d:
                 events.append(f"Dialogue: 0,{ts(t + max(0, s0 - a))},{ts(t + s1 - a - 0.02)},N,,0,0,0,,{name}")
-        t += d + hold
+        t += d + hold - (xf if not last else 0.0)
 
     total = t
     if P.get("hook"):
@@ -136,13 +137,29 @@ def main():
     if args.dry_run:
         print("subtitles:", subs); return
     open(os.path.join(work, "segs.txt"), "w").write("".join(f"file '{x}'\n" for x in segs))
+    # join segments (hard cuts or crossfades) into one file
+    joined = os.path.join(work, "joined.mp4")
+    if xf > 0 and len(segs) > 1:
+        cmd = ["ffmpeg", "-nostdin", "-y", "-v", "error"]
+        for x in segs:
+            cmd += ["-i", x]
+        fc, vl, al = [], "[0:v]", "[0:a]"
+        for k in range(1, len(segs)):
+            fc.append(f"{vl}[{k}:v]xfade=transition=fade:duration={xf}:offset={starts[k]:.3f}[v{k}]")
+            fc.append(f"{al}[{k}:a]acrossfade=d={xf}:c1=tri:c2=tri[a{k}]")
+            vl, al = f"[v{k}]", f"[a{k}]"
+        cmd += ["-filter_complex", ";".join(fc), "-map", vl, "-map", al, "-c:v", "libx264", "-preset", "veryfast",
+                "-crf", "18", "-c:a", "aac", "-b:a", "192k", joined]
+    else:
+        cmd = ["ffmpeg", "-nostdin", "-y", "-v", "error", "-f", "concat", "-safe", "0", "-i", os.path.join(work, "segs.txt"), "-c", "copy", joined]
+    run(cmd)
 
     fade = total - 0.6
     bar = P.get("barre", True)
     vchain = f"[0:v]subtitles='{subs}',fade=t=out:st={fade:.2f}:d=0.6"
     vchain += (f"[v0];color=c=0x00E5FF:s={W}x12:r={FPS}[bar];[v0][bar]overlay=x='-W+W*t/{total:.2f}':y={H}-12:shortest=1[v]" if bar else "[v]")
     out = os.path.join(D, P.get("sortie", "short.mp4"))
-    cmd = ["ffmpeg", "-nostdin", "-y", "-v", "error", "-f", "concat", "-safe", "0", "-i", os.path.join(work, "segs.txt")]
+    cmd = ["ffmpeg", "-nostdin", "-y", "-v", "error", "-i", joined]
     music = P.get("musique")
     if music:
         cmd += ["-stream_loop", "-1", "-i", os.path.join(D, music)]
